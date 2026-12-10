@@ -12,6 +12,7 @@ $Here   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Prefix = Join-Path $env:LOCALAPPDATA 'pdf-remove-text'
 $Cmd    = Join-Path $Prefix 'pdf-remove-text.cmd'
 
+function Fail($msg) { Write-Host $msg -ForegroundColor Red; exit 1 }
 function Get-UserPath { [Environment]::GetEnvironmentVariable('Path', 'User') }
 function Set-UserPath($p) { [Environment]::SetEnvironmentVariable('Path', $p, 'User') }
 
@@ -33,18 +34,18 @@ foreach ($c in @(@('py', '-3'), @('python'), @('python3'))) {
     }
 }
 if (-not $Py) {
-    Write-Error "Python 3.9 or newer is needed. Install it from https://www.python.org/downloads/ or with:  winget install Python.Python.3.12"
+    Fail "Python 3.9 or newer is needed. Install it from https://www.python.org/downloads/ or with:  winget install Python.Python.3.12"
 }
 $exe = $Py[0]; $args0 = @($Py | Select-Object -Skip 1)
 Write-Host "Using $(& $exe @args0 --version)"
 
 New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
 & $exe @args0 -m venv (Join-Path $Prefix 'venv')
-if ($LASTEXITCODE -ne 0) { Write-Error 'Could not create a Python virtual environment.' }
+if ($LASTEXITCODE -ne 0) { Fail 'Could not create a Python virtual environment.' }
 $VPy = Join-Path $Prefix 'venv\Scripts\python.exe'
 & $VPy -m pip install --quiet --upgrade pip
 & $VPy -m pip install --quiet -r (Join-Path $Here 'requirements.txt')
-if ($LASTEXITCODE -ne 0) { Write-Error 'Installing PyMuPDF failed.' }
+if ($LASTEXITCODE -ne 0) { Fail 'Installing PyMuPDF failed.' }
 Copy-Item -Force (Join-Path $Here 'pdf_remove_text.py') $Prefix
 
 Set-Content -Encoding ASCII -Path $Cmd -Value @"
