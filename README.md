@@ -23,8 +23,14 @@ folder isn't on your `PATH`, the script prints the line to add.
 ```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
-Installs to `%LOCALAPPDATA%\pdf-remove-text` and adds it to your user `PATH`. Open a new
-terminal afterwards.
+Installs to `%LOCALAPPDATA%\pdf-remove-text` and adds it to your user `PATH`. Terminals that
+were already open don't see the change: close the terminal app completely and reopen it (in
+Windows Terminal or VS Code a new tab is not enough), or refresh the current window with:
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+```
+If `pdf-remove-text` is still "not recognized", run it by its full path:
+`& "$env:LOCALAPPDATA\pdf-remove-text\pdf-remove-text.cmd" --help`.
 
 To upgrade, pull the new version and run the installer again. To remove:
 `./install.sh --uninstall`, or `install.ps1 -Uninstall`.

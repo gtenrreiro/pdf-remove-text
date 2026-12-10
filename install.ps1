@@ -58,7 +58,11 @@ Write-Host "Installed: $Cmd"
 
 if (((Get-UserPath) -split ';') -notcontains $Prefix) {
     Set-UserPath (((Get-UserPath), $Prefix | Where-Object { $_ }) -join ';')
-    Write-Host "Added $Prefix to your user PATH. Open a new terminal, then run:  pdf-remove-text --help"
+    Write-Host "Added $Prefix to your user PATH."
+    Write-Host "Terminals that are already open don't see it yet. Either close the terminal app completely and"
+    Write-Host "reopen it (in Windows Terminal or VS Code a new tab is not enough), or run this in the current one:"
+    Write-Host '  $env:Path = [Environment]::GetEnvironmentVariable(''Path'',''Machine'') + '';'' + [Environment]::GetEnvironmentVariable(''Path'',''User'')' -ForegroundColor Cyan
+    Write-Host "Then:  pdf-remove-text --help"
 } else {
     Write-Host 'Ready: run  pdf-remove-text --help'
 }
