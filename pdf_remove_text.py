@@ -45,7 +45,14 @@ def main() -> int:
     a = p.parse_args()
 
     out = a.output or os.path.splitext(a.input)[0] + "-cleaned.pdf"
-    doc = pymupdf.open(a.input)
+    if not os.path.isfile(a.input):
+        print(f"no such file: {a.input}", file=sys.stderr)
+        return 1
+    try:
+        doc = pymupdf.open(a.input)
+    except Exception as e:
+        print(f"can't open {a.input} as a PDF: {e}", file=sys.stderr)
+        return 1
     flags = 0 if a.ignore_case else pymupdf.TEXT_PRESERVE_WHITESPACE
     total = 0
     for page in doc:
@@ -74,7 +81,14 @@ def main() -> int:
     if a.dry_run:
         print(f"{total} match(es); --dry-run, nothing written")
         return 0
-    doc.save(out, garbage=3, deflate=True)
+    try:
+        doc.save(out, garbage=3, deflate=True)
+    except Exception as e:
+        print(f"can't write {out}: {e}", file=sys.stderr)
+        print("If that file is open in a PDF viewer (Windows locks open files), close it and run again,",
+              file=sys.stderr)
+        print("or write to another file with -o.", file=sys.stderr)
+        return 1
     print(f"removed {total} match(es) -> {out}")
     return 0
 
